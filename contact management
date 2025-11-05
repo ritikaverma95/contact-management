@@ -1,0 +1,201 @@
+#include <iostream>
+#include <vector>
+#include <fstream>
+#include <string>
+
+using namespace std;
+
+// -----------------------------
+// Contact Class
+// -----------------------------
+class Contact {
+public:
+    string name;
+    string phone;
+    string email;
+    string address;
+
+    void display() {
+        cout << "\nName: " << name
+             << "\nPhone: " << phone
+             << "\nEmail: " << email
+             << "\nAddress: " << address
+             << "\n-------------------------\n";
+    }
+
+    void saveToFile(ofstream &outFile) {
+        outFile << name << endl
+                << phone << endl
+                << email << endl
+                << address << endl;
+    }
+
+    void loadFromFile(ifstream &inFile) {
+        getline(inFile, name);
+        getline(inFile, phone);
+        getline(inFile, email);
+        getline(inFile, address);
+    }
+};
+
+// -----------------------------
+// Contact Manager Class
+// -----------------------------
+class ContactManager {
+private:
+    vector<Contact> contacts;
+    string filename = "contacts.txt";
+
+public:
+    ContactManager() {
+        loadContacts();
+    }
+
+    // Add a new contact
+    void addContact() {
+        Contact c;
+        cin.ignore();
+        cout << "Enter Name: ";
+        getline(cin, c.name);
+        cout << "Enter Phone: ";
+        getline(cin, c.phone);
+        cout << "Enter Email: ";
+        getline(cin, c.email);
+        cout << "Enter Address: ";
+        getline(cin, c.address);
+
+        contacts.push_back(c);
+        saveContacts();
+        cout << "\n✅ Contact added successfully!\n";
+    }
+
+    // Display all contacts
+    void displayContacts() {
+        if (contacts.empty()) {
+            cout << "\nNo contacts available.\n";
+            return;
+        }
+
+        cout << "\n------ Contact List ------\n";
+        for (auto &c : contacts) {
+            c.display();
+        }
+    }
+
+    // Search contact by name
+    void searchContact() {
+        string searchName;
+        cin.ignore();
+        cout << "Enter name to search: ";
+        getline(cin, searchName);
+
+        bool found = false;
+        for (auto &c : contacts) {
+            if (c.name == searchName) {
+                cout << "\nContact found:\n";
+                c.display();
+                found = true;
+            }
+        }
+        if (!found)
+            cout << "\n❌ Contact not found!\n";
+    }
+
+    // Update contact by name
+    void updateContact() {
+        string updateName;
+        cin.ignore();
+        cout << "Enter name to update: ";
+        getline(cin, updateName);
+
+        for (auto &c : contacts) {
+            if (c.name == updateName) {
+                cout << "Enter new phone: ";
+                getline(cin, c.phone);
+                cout << "Enter new email: ";
+                getline(cin, c.email);
+                cout << "Enter new address: ";
+                getline(cin, c.address);
+
+                saveContacts();
+                cout << "\n✅ Contact updated successfully!\n";
+                return;
+            }
+        }
+        cout << "\n❌ Contact not found!\n";
+    }
+
+    // Delete contact by name
+    void deleteContact() {
+        string delName;
+        cin.ignore();
+        cout << "Enter name to delete: ";
+        getline(cin, delName);
+
+        for (auto it = contacts.begin(); it != contacts.end(); ++it) {
+            if (it->name == delName) {
+                contacts.erase(it);
+                saveContacts();
+                cout << "\n✅ Contact deleted successfully!\n";
+                return;
+            }
+        }
+        cout << "\n❌ Contact not found!\n";
+    }
+
+private:
+    // Save contacts to file
+    void saveContacts() {
+        ofstream outFile(filename);
+        for (auto &c : contacts)
+            c.saveToFile(outFile);
+        outFile.close();
+    }
+
+    // Load contacts from file
+    void loadContacts() {
+        ifstream inFile(filename);
+        if (!inFile)
+            return;
+
+        while (!inFile.eof()) {
+            Contact c;
+            c.loadFromFile(inFile);
+            if (!c.name.empty())
+                contacts.push_back(c);
+        }
+        inFile.close();
+    }
+};
+
+// -----------------------------
+// Main Function
+// -----------------------------
+int main() {
+    ContactManager cm;
+    int choice;
+
+    do {
+        cout << "\n===== CONTACT MANAGEMENT SYSTEM =====\n";
+        cout << "1. Add Contact\n";
+        cout << "2. Display Contacts\n";
+        cout << "3. Search Contact\n";
+        cout << "4. Update Contact\n";
+        cout << "5. Delete Contact\n";
+        cout << "6. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1: cm.addContact(); break;
+            case 2: cm.displayContacts(); break;
+            case 3: cm.searchContact(); break;
+            case 4: cm.updateContact(); break;
+            case 5: cm.deleteContact(); break;
+            case 6: cout << "\nExiting program... Goodbye!\n"; break;
+            default: cout << "\nInvalid choice! Please try again.\n";
+        }
+    } while (choice != 6);
+
+    return 0;
+}
